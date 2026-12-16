@@ -113,7 +113,7 @@ export default function MultiphaseLevel({ scenario, onAction, locked }) {
               
               {timerActive && (
                 <div className="timer-container">
-                  <div className="timer-icon">â±</div>
+                  <div className="timer-icon">⏱</div>
                   <div className="timer-value">{timeRemaining}s</div>
                   <div className="timer-bar">
                     <div 
@@ -140,7 +140,7 @@ export default function MultiphaseLevel({ scenario, onAction, locked }) {
                   <div className="phase-label">Phase {p}</div>
                   {responses[p] && (
                     <div className="phase-status">
-                      {responses[p].action === level.correct_action ? ' : '¸'}
+                      {responses[p].action === level.correct_action ? '✓' : '⚠'}
                     </div>
                   )}
                 </div>
@@ -179,14 +179,14 @@ export default function MultiphaseLevel({ scenario, onAction, locked }) {
 
                   <div className="evidence-box">
                     <h4 onClick={() => toggleEvidence('email')} className="evidence-toggle">
-                      {showEvidence.email ? 'â–¼' : 'â–¶'} Suspicious Indicators
+                      {showEvidence.email ? '▼' : '▶'} Suspicious Indicators
                     </h4>
                     {showEvidence.email && (
                       <ul className="evidence-list">
-                        <li>¸ Sender domain doesn't match legitimate company</li>
-                        <li>¸ Urgent language creates false urgency</li>
-                        <li>¸ Suspicious link: {level.links?.[0]}</li>
-                        {level.has_attachment && <li>¸ Unexpected attachment: {level.attachments?.[0]?.name}</li>}
+                        <li>⚠ Sender domain doesn't match legitimate company</li>
+                        <li>⚠ Urgent language creates false urgency</li>
+                        <li>⚠ Suspicious link: {level.links?.[0]}</li>
+                        {level.has_attachment && <li>⚠ Unexpected attachment: {level.attachments?.[0]?.name}</li>}
                       </ul>
                     )}
                   </div>
@@ -200,7 +200,7 @@ export default function MultiphaseLevel({ scenario, onAction, locked }) {
                         phase: 1 
                       })}
                     >
-                      ¸ {level.wrong_action || "Click Link"}
+                      ⚠ {level.wrong_action || "Click Link"}
                     </button>
                     <button
                       className="phase-btn neutral"
@@ -243,19 +243,19 @@ export default function MultiphaseLevel({ scenario, onAction, locked }) {
                         <input type="password" placeholder="Password" className="login-input" disabled />
                         <button className="login-btn" disabled>Sign In</button>
                       </div>
-                      <div className="ssl-warning">¸ Connection is not secure</div>
+                      <div className="ssl-warning">⚠ Connection is not secure</div>
                     </div>
                   </div>
 
                   <div className="evidence-box">
                     <h4 onClick={() => toggleEvidence('login')} className="evidence-toggle">
-                      {showEvidence.login ? 'â–¼' : 'â–¶'} URL Analysis
+                      {showEvidence.login ? '▼' : '▶'} URL Analysis
                     </h4>
                     {showEvidence.login && (
                       <ul className="evidence-list">
-                        <li>¸ Typosquatted domain: {level.display_url}</li>
-                        <li>¸ No HTTPS encryption</li>
-                        <li>¸ Fake security seal</li>
+                        <li>⚠ Typosquatted domain: {level.display_url}</li>
+                        <li>⚠ No HTTPS encryption</li>
+                        <li>⚠ Fake security seal</li>
                       </ul>
                     )}
                   </div>
@@ -269,7 +269,7 @@ export default function MultiphaseLevel({ scenario, onAction, locked }) {
                         phase: 2 
                       })}
                     >
-                      ¸ Enter Login
+                      ⚠ Enter Login
                     </button>
                     <button
                       className="phase-btn neutral"
@@ -299,7 +299,7 @@ export default function MultiphaseLevel({ scenario, onAction, locked }) {
               {phase === 3 && (
                 <div className="phase-card malware-phase">
                   <div className="download-warning">
-                    <div className="warning-icon">¸</div>
+                    <div className="warning-icon">⚠</div>
                     <h3>File Download Detected</h3>
                     <p>The website is trying to download a file</p>
                   </div>
@@ -315,13 +315,13 @@ export default function MultiphaseLevel({ scenario, onAction, locked }) {
 
                   <div className="evidence-box">
                     <h4 onClick={() => toggleEvidence('malware')} className="evidence-toggle">
-                      {showEvidence.malware ? 'â–¼' : 'â–¶'} Malware Analysis
+                      {showEvidence.malware ? '▼' : '▶'} Malware Analysis
                     </h4>
                     {showEvidence.malware && (
                       <ul className="evidence-list">
-                        <li>¸ Unsolicited download</li>
-                        <li>¸ File contains macros</li>
-                        <li>¸ Digitally unsigned</li>
+                        <li>⚠ Unsolicited download</li>
+                        <li>⚠ File contains macros</li>
+                        <li>⚠ Digitally unsigned</li>
                       </ul>
                     )}
                   </div>
@@ -335,7 +335,7 @@ export default function MultiphaseLevel({ scenario, onAction, locked }) {
                         phase: 3 
                       })}
                     >
-                      ¸ Download
+                      ⚠ Download
                     </button>
                     <button
                       className="phase-btn neutral"
@@ -391,7 +391,7 @@ export default function MultiphaseLevel({ scenario, onAction, locked }) {
 
                   <div className="evidence-box urgent">
                     <h4 onClick={() => toggleEvidence('network')} className="evidence-toggle">
-                      {showEvidence.network ? 'â–¼' : 'â–¶'} Immediate Threats
+                      {showEvidence.network ? '▼' : '▶'} Immediate Threats
                     </h4>
                     {showEvidence.network && (
                       <ul className="evidence-list">
@@ -411,7 +411,7 @@ export default function MultiphaseLevel({ scenario, onAction, locked }) {
                         phase: 4 
                       })}
                     >
-                      ¸ Ignore
+                      ⚠ Ignore
                     </button>
                     <button
                       className="phase-btn neutral"
