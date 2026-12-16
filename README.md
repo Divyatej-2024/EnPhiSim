@@ -111,3 +111,5 @@ Detailed deployment steps are in `deployment/README_DEP.md`.
 You can Access live github through the link given here: https://github.com/Divyatej-2024/Enphisim/
 
 **Deployment security:** The browser must never include an API authentication secret. Configure `ML_API_KEY` on the backend host, which makes the server-to-server ML request. Remove `REACT_APP_ML_API_KEY` and `REACT_APP_BACKEND_API_KEY` from frontend hosting configuration and rotate any previously exposed credentials. Verify the backend's consent, CSRF, rate limits and prediction API in an authorized test environment before collecting real research data.
+
+Vercel's frontend environment must not use the `REACT_APP_` prefix for any sensitive value, even if the source no longer references it. A fresh deployment is required after changing environment configuration.
