@@ -1,0 +1,55 @@
+name: Backend dependency and smoke validation
+on:
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend-validate.yml']
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/backend-validate.yml']
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/enphisim_ci
+      PORT: 4000
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Check JavaScript syntax
+        run: find . -path './node_modules' -prune -o -name '*.js' -type f -print0 | xargs -0 -r -n1 node --check
+      - name: Test application startup and security boundaries
+        run: |
+          node server.js > /tmp/enphisim-ci.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/enphisim-ci.log' EXIT
+          for attempt in $(seq 1 40); do
+            if grep -q 'MongoDB connected successfully' /tmp/enphisim-ci.log && curl -fsS http://127.0.0.1:4000/health > /tmp/enphisim-health.json; then break; fi
+            sleep 1
+          done
+          grep -q 'MongoDB connected successfully' /tmp/enphisim-ci.log
+          node -e 'const a=require("/tmp/enphisim-health.json"); if(a.success!==true || a.data.status!=="ok") process.exit(1)'
+          for path in /debug/check /debug/all-models /debug/check-data; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:4000$path")" = 404
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -X POST -d '{}' http://127.0.0.1:4000/api/consent)" = 403
