@@ -24,5 +24,10 @@
     "helmet": "^7.0.0",
     "mongoose": "^9.13.6",
     "serve": "^14.2.5"
+  },
+  "overrides": {
+    "csurf": {
+      "cookie": "^0.7.2"
+    }
   }
 }

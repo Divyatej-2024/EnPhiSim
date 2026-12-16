@@ -53,3 +53,7 @@ jobs:
             test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:4000$path")" = 404
           done
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -X POST -d '{}' http://127.0.0.1:4000/api/consent)" = 403
+          curl -fsS -c /tmp/enphisim-ci-cookies http://127.0.0.1:4000/api/csrf-token > /tmp/enphisim-ci-csrf.json
+          token="$(node -p 'require("/tmp/enphisim-ci-csrf.json").data.csrfToken')"
+          test -n "$token"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b /tmp/enphisim-ci-cookies -H "X-CSRF-Token: $token" -H 'Content-Type: application/json' -X POST -d '{}' http://127.0.0.1:4000/api/consent)" = 400
