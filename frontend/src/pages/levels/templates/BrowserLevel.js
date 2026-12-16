@@ -1,4 +1,4 @@
-﻿// Sections: imports, configuration, logic, render/exports
+// Sections: imports, configuration, logic, render/exports
 
 import React, { useMemo, useState } from "react";
 import PropTypes from 'prop-types';
