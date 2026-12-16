@@ -1,4 +1,4 @@
-﻿// Sections: imports, configuration, logic, render/exports
+// Sections: imports, configuration, logic, render/exports
 
 // frontend/src/context/ProgressContext.jsx
 import React, { createContext, useContext, useState, useCallback } from 'react';

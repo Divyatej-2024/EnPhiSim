@@ -1,4 +1,4 @@
-﻿// Sections: imports, configuration, logic, render/exports
+// Sections: imports, configuration, logic, render/exports
 
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";

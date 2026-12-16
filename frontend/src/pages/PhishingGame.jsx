@@ -1,6 +1,6 @@
-﻿// Sections: imports, configuration, logic, render/exports
+// Sections: imports, configuration, logic, render/exports
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TemplateRenderer from './levels/TemplateRenderer';
 import './PhishingGame.css';
@@ -12,8 +12,7 @@ const activeTimeouts = new Set();
 
 export default function PhishingGame() {
   const navigate = useNavigate();
-  const { recordAction, completeLevel, setSessionTimeTaken } = useProgress();
-  const gameStartTime = useRef(Date.now());
+  const { recordAction, completeLevel } = useProgress();
   
   // Reference to the external Set - this persists across renders
   const timeoutsRef = useRef(activeTimeouts);
@@ -60,42 +59,7 @@ export default function PhishingGame() {
     }
   }, [navigate]);
 
-  useEffect(() => {
-    localStorage.setItem('sessionId', sessionId);
-    loadScenarios();
-  }, [sessionId]);
-
-  // Save progress whenever level or scenario changes
-useEffect(() => {
-  if (sessionId && sortedLevelKeys.length > 0 && !loading) {
-    const progress = {
-      levelIndex: currentLevelIndex,
-      scenarioIndex: currentScenarioIndex,
-      timestamp: Date.now()
-    };
-    localStorage.setItem(`gameProgress_${sessionId}`, JSON.stringify(progress));
-    console.log(' Progress saved:', progress);
-  }
-}, [currentLevelIndex, currentScenarioIndex, sessionId, sortedLevelKeys.length, loading]);
-
-  // When level changes, load its scenarios
-  useEffect(() => {
-    if (sortedLevelKeys.length > 0 && levels[currentLevelKey]) {
-      setScenarios(levels[currentLevelKey]);
-      setCurrentScenarioIndex(0);
-      sessionStorage.setItem('scenario_start', Date.now().toString());
-    }
-  }, [currentLevelIndex, sortedLevelKeys, levels, currentLevelKey]);
-
-  function generateSessionId() {
-    const array = new Uint32Array(4);
-    window.crypto.getRandomValues(array);
-    const id = Array.from(array, dec => dec.toString(16)).join('');
-    localStorage.setItem('sessionId', id);
-    return id;
-  }
-
-  const loadScenarios = async () => {
+  const loadScenarios = useCallback(async () => {
     try {
       setLoading(true);
       const allScenarios = await api.getLevels();
@@ -161,7 +125,43 @@ useEffect(() => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [sessionId]);
+
+  useEffect(() => {
+    localStorage.setItem('sessionId', sessionId);
+    loadScenarios();
+  }, [sessionId, loadScenarios]);
+
+  // Save progress whenever level or scenario changes
+useEffect(() => {
+  if (sessionId && sortedLevelKeys.length > 0 && !loading) {
+    const progress = {
+      levelIndex: currentLevelIndex,
+      scenarioIndex: currentScenarioIndex,
+      timestamp: Date.now()
+    };
+    localStorage.setItem(`gameProgress_${sessionId}`, JSON.stringify(progress));
+    console.log(' Progress saved:', progress);
+  }
+}, [currentLevelIndex, currentScenarioIndex, sessionId, sortedLevelKeys.length, loading]);
+
+  // When level changes, load its scenarios
+  useEffect(() => {
+    if (sortedLevelKeys.length > 0 && levels[currentLevelKey]) {
+      setScenarios(levels[currentLevelKey]);
+      setCurrentScenarioIndex(0);
+      sessionStorage.setItem('scenario_start', Date.now().toString());
+    }
+  }, [currentLevelIndex, sortedLevelKeys, levels, currentLevelKey]);
+
+  function generateSessionId() {
+    const array = new Uint32Array(4);
+    window.crypto.getRandomValues(array);
+    const id = Array.from(array, dec => dec.toString(16)).join('');
+    localStorage.setItem('sessionId', id);
+    return id;
+  }
+
 
   // ML Prediction - UPDATED VERSION
 const getMLPrediction = async (emailText, links) => {

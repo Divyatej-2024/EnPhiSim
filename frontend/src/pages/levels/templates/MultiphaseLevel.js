@@ -1,4 +1,4 @@
-﻿// Sections: imports, configuration, logic, render/exports
+// Sections: imports, configuration, logic, render/exports
 
 // frontend/src/pages/levels/templates/MultiphaseLevel.jsx
 import React, { useState, useEffect } from "react";
