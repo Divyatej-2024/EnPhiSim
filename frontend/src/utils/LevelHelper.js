@@ -1,4 +1,4 @@
-﻿// Sections: imports, configuration, logic, render/exports
+// Sections: imports, configuration, logic, render/exports
 
 // frontend/src/utils/levelHelper.js
 export function normalizeLevelData(level) {

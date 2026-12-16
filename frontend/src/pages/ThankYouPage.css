@@ -166,7 +166,7 @@
 }
 
 .thankyou-icon-core::before {
-  content: ';
+  content: "✓";
   font-size: 48px;
   color: white;
   font-weight: bold;
