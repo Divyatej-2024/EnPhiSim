@@ -23,3 +23,10 @@ Runtime behavior, full source coverage, dependency vulnerability status, deploym
 ## Completion criteria
 
 Record reviewed files and actual validation outputs, resolve confirmed defects, update documentation and reassess release readiness. Use isolated authorised environments and synthetic data for educational security work.
+
+## Supabase practice-mode update — 2026-12-17
+
+- Default frontend replaced the legacy network-dependent research workflow with 39 safe fictional practice lessons and an honest answer-key dashboard.
+- The previous game generated artificial confidence scores on prediction failures, and trusted browser-provided correctness in its MongoDB action route; this release does not call those paths.
+- Added an isolated Supabase migration, anonymous-auth opt-in and local-only mode. No raw message, URL, credential or personal profile is persisted by the practice app.
+- Local verification: CRA production build successful; 6 Jest tests passed (lesson state, simulated UI flow, and mocked Supabase API); PostgreSQL-compatible local migration and RLS policy test passed. Hosted Supabase and Vercel validation remain pending until a project is chosen and configured.
