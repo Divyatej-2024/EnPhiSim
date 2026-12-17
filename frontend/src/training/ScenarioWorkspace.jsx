@@ -2,7 +2,7 @@ import React from 'react';
 import { scenarioThemes } from './scenarios';
 
 function Fields({ fields }) {
-  return <dl className="scenario-fields">{fields.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+  return <dl className="scenario-fields sim-fields">{fields.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
 function Artifact({ scenario, opened, action, onInspect, busy }) {

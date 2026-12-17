@@ -99,3 +99,12 @@ fieldset { padding:0; border:0; margin:0; }
 .sim-finding,.sim-outcome { background:#183b39; border:1px solid #43796e; border-radius:8px; padding:13px; margin:14px 0; }.sim-finding strong,.sim-outcome strong { color:#a5f0db; }.sim-finding p,.sim-outcome p { margin:6px 0 0; }.sim-outcome[data-outcome=review] { background:#453126; border-color:#8d684c; }.sim-outcome[data-outcome=review] strong {color:#ffd3a9;}.sim-next { margin-top:16px; }.sim-response h2 {margin:0 0 10px;}.sim-response .action-option {background:#182c3c;}.scenario-console .result {margin-top:0;}
 @media(max-width:1100px){.sim-layout{grid-template-columns:1fr;}.sim-sidebar{border-left:0;border-top:1px solid #25394b;padding:15px 0 0;}.sim-events{display:flex; flex-wrap:wrap; gap:8px;}.sim-events li{padding-bottom:4px;flex:1;min-width:110px;}.sim-evidence{display:block;}}
 @media(max-width:480px){.sim-layout{padding:10px;}.sim-consolebar,.sim-mission,.sim-artifact-body{padding:12px;}.sim-fields>div{grid-template-columns:1fr;gap:3px;}.sim-caseid{display:none;}.sim-next{width:100%;}.sim-consolebar>div{gap:5px;}.sim-consolebar strong{font-size:14px;}.sim-phonebar,.sim-browserbar{flex-wrap:wrap;}}
+/* Compact case panels and channel-specific artifact treatments. */
+.scenario-console .sim-fields { margin:12px 0 16px; }
+.sim-mail .sim-fields>div:first-child { background:#1d324d; }
+.sim-finance .sim-fields>div:nth-child(even) { background:#1c272d; }
+.sim-file .sim-record-icon { border:1px solid #527a9c; }
+.sim-browser .sim-record-icon { border-radius:50%; }
+.sim-voice .sim-record-heading { background:#29283d; padding:12px; border-radius:10px; }
+.sim-soc .sim-appbar { border-left:3px solid var(--sim-accent); }
+@media(min-width:1101px){.walkthrough.training-card{padding:28px 34px;}.walkthrough h1{font-size:clamp(30px,4vw,42px);margin:8px 0 12px;}.case-stages{margin:16px 0;}}
