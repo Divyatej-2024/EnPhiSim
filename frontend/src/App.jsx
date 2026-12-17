@@ -1,42 +1,11 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { lessons, modules } from './training/lessons';
+import Walkthrough from './training/Walkthrough';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { captchaSiteKey, configured, localAnswers, saveLocal, summarize, nextLesson, openCloud, saveCloud, clearCloud } from './training/store';
 import './index.css';
 import './training/training.css';
-
-const optionOrders = [[1, 0, 2], [2, 1, 0], [0, 2, 1], [2, 0, 1], [1, 2, 0], [0, 1, 2]];
-function Quiz({ lesson, answers, busy, onSave, onNext }) {
-  const [choice, setChoice] = useState(null);
-  const [marked, setMarked] = useState(false);
-  const order = optionOrders[(lesson.id * 7 + Math.floor(lesson.id / 3)) % optionOrders.length];
-  const correct = marked && choice === lesson.correct;
-
-  async function submit() {
-    if (choice === null || busy || marked) return;
-    if (await onSave(lesson.id, choice)) setMarked(true);
-  }
-  return <section className="training-card quiz" aria-labelledby="question-title">
-    <div className="eyebrow">Lesson {lesson.id} of {lessons.length} · {modules[lesson.module - 1]}</div>
-    <h1 id="question-title">{lesson.title}</h1>
-    {Object.hasOwn(answers,lesson.id) && !marked && <p className="subtle">Review mode — your new answer replaces your previous result.</p>}
-    <p className="question">{lesson.question}</p>
-    <fieldset disabled={marked || busy}>
-      <legend className="sr-only">Choose the safest response</legend>
-      {order.map((index, i) => <label key={index} className={'option ' + (choice === index ? 'selected' : '') + (marked && index === lesson.correct ? ' correct' : '')}>
-        <input type="radio" name="answer" checked={choice === index} onChange={() => setChoice(index)} />
-        <span className="option-letter">{String.fromCharCode(65+i)}</span>
-        <span>{lesson.options[index]}</span>
-      </label>)}
-    </fieldset>
-    {marked ? <div className={'result ' + (correct ? 'success' : 'review')} role="status">
-      <strong>{correct ? 'Correct — well done!' : 'Not quite. Here’s why.'}</strong>
-      <p>{lesson.explanation}</p>
-      <button className="primary" onClick={onNext}>{lesson.id === lessons.length ? 'View results' : 'Next lesson'}</button>
-    </div> : <button className="primary submit" disabled={choice === null || busy} onClick={submit}>{busy ? 'Saving…' : 'Check answer'}</button>}
-  </section>;
-}
 
 function Dashboard({ answers, onOpen, onReset, busy }) {
   const stats = summarize(answers);
@@ -44,11 +13,11 @@ function Dashboard({ answers, onOpen, onReset, busy }) {
   return <section className="training-card">
     <div className="eyebrow">Your learning record</div>
     <h1>Training overview</h1>
-    <p className="subtle">Results reflect the most recent answer to each lesson, not a formal certification or research score.</p>
+    <p className="subtle">Results reflect the most recent response to each case, including any saved responses from the earlier course. They are not proof of walkthrough completion or a formal certification.</p>
     <div className="stat-grid">
       <div><strong>{stats.done}<small> / 39</small></strong><span>Completed</span></div>
-      <div><strong>{stats.correct}</strong><span>Correct answers</span></div>
-      <div><strong>{stats.accuracy}%</strong><span>Accuracy</span></div>
+      <div><strong>{stats.correct}</strong><span>Safe responses</span></div>
+      <div><strong>{stats.accuracy}%</strong><span>Safe response rate</span></div>
     </div>
     <button className="primary" onClick={() => onOpen(remaining || 1)}>{remaining ? 'Continue training' : 'Review course'}</button>
     <h2>Learning modules</h2>
@@ -106,7 +75,7 @@ function Training() {
       setAnswers(updated);
       return true;
     } catch {
-      setError('Your answer was not confirmed saved. Please retry.');
+      setError('Your response was not confirmed saved. Please retry.');
       return false;
     } finally { setBusy(false); }
   }
@@ -130,7 +99,7 @@ function Training() {
 
   return <div className="shell">
     <header className="training-header">
-      <button className="brand" disabled={busy} onClick={() => navigate('/')}><img src={process.env.PUBLIC_URL + '/Enphisim.png'} alt="" /><span>EnPhiSim<small>Security awareness</small></span></button>
+      <button className="brand" disabled={busy} onClick={() => navigate('/')}><img src={import.meta.env.BASE_URL + 'Enphisim.png'} alt="" /><span>EnPhiSim<small>Security awareness</small></span></button>
       <nav aria-label="Main navigation">
         <button className="nav-button" disabled={busy} onClick={() => navigate('/dashboard')}>Dashboard</button>
         <button className="nav-button" disabled={busy} onClick={() => navigate('/about')}>About</button>
@@ -156,8 +125,8 @@ function Training() {
         {error && <div role="alert" className="notice error">{error}</div>}
         {info && <div role="status" className="notice">{info}</div>}
         <Routes>
-          <Route path="/" element={<section className="training-card welcome"><div className="eyebrow">Defensive cybersecurity training</div><h1>Recognize the warning signs.</h1><p className="lead">Build practical phishing awareness in 39 short lessons. Spot suspicious requests, verify identities and respond safely.</p><div className="welcome-details"><div><strong>39</strong><span>Knowledge checks</span></div><div><strong>6</strong><span>Learning modules</span></div><div><strong>Private</strong><span>Practice results</span></div></div><p>All situations are fictional descriptions, with no real links, attachments, password fields or email delivery. This demo does not enroll research participants or provide live ML inference.</p><button className="primary" disabled={busy} onClick={()=>open(nextLesson(answers)||1)}>{stats.done ? 'Resume training' : 'Start training'}</button></section>}/>
-          <Route path="/game" element={<Quiz key={lessonId+'-'+(userId||'local')} lesson={lesson} answers={answers} busy={busy} onSave={save} onNext={()=>lessonId===39?navigate('/dashboard'):open(lessonId+1)}/>}/>
+          <Route path="/" element={<section className="training-card welcome"><div className="eyebrow">Defensive cybersecurity training</div><h1>Recognize the warning signs.</h1><p className="lead">Build practical phishing awareness in 39 guided case walkthroughs. Inspect simulated evidence, verify independently, choose a response and review the outcome.</p><div className="welcome-details"><div><strong>39</strong><span>Guided cases</span></div><div><strong>6</strong><span>Learning modules</span></div><div><strong>Private</strong><span>Practice results</span></div></div><p>All cases use fictional evidence, with no real links, attachments, password fields or email delivery. This demo does not enroll research participants or provide live ML inference.</p><button className="primary" disabled={busy} onClick={()=>open(nextLesson(answers)||1)}>{stats.done ? 'Resume training' : 'Start training'}</button></section>}/>
+          <Route path="/game" element={<Walkthrough key={lessonId+'-'+(userId||'local')} lesson={lesson} answers={answers} busy={busy} onSave={save} onNext={()=>lessonId===39?navigate('/dashboard'):open(lessonId+1)}/>}/>
           <Route path="/dashboard" element={<Dashboard answers={answers} onOpen={open} onReset={reset} busy={busy}/>}/>
           <Route path="/thankyou" element={<Navigate to="/dashboard" replace/>}/>
           <Route path="/about" element={<section className="training-card"><div className="eyebrow">Project information</div><h1>About EnPhiSim</h1><p>EnPhiSim is a phishing-awareness education project. This portfolio practice mode offers safe defensive decision-making exercises and individual progress tracking.</p><h2>Privacy</h2><p>Local mode saves lesson choices in this browser. Cloud mode uses Supabase authentication and stores only a pseudonymous account ID, course version, lesson number, selected response and computed correctness. Hosting and authentication providers may process technical data. Reset clears practice results in the selected mode; it does not delete the authentication identity.</p><h2>Machine-learning research</h2><p>The original Express and Python research services remain in the repository for separate authorized evaluation. Live model predictions are not available in this practice mode; results are based solely on the lessons’ answer key.</p><button className="primary" onClick={()=>navigate('/dashboard')}>Return to dashboard</button></section>}/>

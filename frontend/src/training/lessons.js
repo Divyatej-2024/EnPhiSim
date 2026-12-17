@@ -1,4 +1,6 @@
-// Fictional, defence-oriented knowledge checks; no live URLs or credential inputs.
+import { walkthroughs } from './walkthroughs';
+
+// Fictional defensive case decisions; no live URLs or credential inputs.
 const rows = [
   ['Credential requests','An unexpected message asks for your account password. What should you do?','Report the message and open the official service separately.','Reply with your password.','Use the message to reset your password.','Legitimate support should not ask you to disclose your password.'],
   ['Invoice verification','A supplier sends an invoice you were not expecting. What is the safest next step?','Pay it before the deadline.','Verify it using the established purchasing process.','Forward it to everyone.','Confirm invoices using an independent, trusted contact and purchase records.'],
@@ -45,5 +47,6 @@ export const lessons = rows.map(([title, question, ...rest], index) => ({
   id: index + 1, title, question, options: rest.slice(0, 3),
   explanation: rest[3], correct: index % 3,
   module: Math.min(6, Math.floor(index / 7) + 1),
+  walkthrough: walkthroughs[index],
 }));
 export const modules = ['Fundamentals', 'Links and messages', 'Workplace security', 'Identity and files', 'Advanced threats', 'Incident response'];

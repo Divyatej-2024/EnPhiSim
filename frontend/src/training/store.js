@@ -1,14 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
 import { COURSE_VERSION, lessons } from './lessons';
 
-const url = process.env.REACT_APP_SUPABASE_URL?.trim();
-const key = process.env.REACT_APP_SUPABASE_PUBLISHABLE_KEY?.trim();
+const url = (import.meta.env.VITE_SUPABASE_URL || import.meta.env.REACT_APP_SUPABASE_URL)?.trim();
+const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.REACT_APP_SUPABASE_PUBLISHABLE_KEY)?.trim();
 const storageKey = 'enphisim.training.v1.local';
 function validUrl(value) {
   try { const parsed = new URL(value); return parsed.protocol === 'https:' && !parsed.username && !parsed.password; }
   catch { return false; }
 }
-export const captchaSiteKey = process.env.REACT_APP_TURNSTILE_SITE_KEY?.trim();
+export const captchaSiteKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY || import.meta.env.REACT_APP_TURNSTILE_SITE_KEY)?.trim();
 export const configured = Boolean(validUrl(url) && key?.startsWith('sb_publishable_'));
 export const supabase = configured ? createClient(url, key, {
   auth: { storageKey: 'enphisim.training.v1.auth', detectSessionInUrl: false },

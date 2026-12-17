@@ -1,8 +1,9 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '../App';
-jest.mock('@supabase/supabase-js', () => ({ createClient: jest.fn() }));
-jest.mock('@marsidev/react-turnstile', () => ({ Turnstile: () => null }));
+import { lessons } from './lessons';
+vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
+vi.mock('@marsidev/react-turnstile', () => ({ Turnstile: () => null }));
 let container, root;
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
@@ -26,10 +27,16 @@ test('learner answers, receives feedback, views dashboard, reloads and resets', 
   await act(async () => root.render(<App/>));
   await act(async () => button('Start training').click());
   expect(container.textContent).toContain('Credential requests');
-  const correct = [...container.querySelectorAll('label.option')].find(el => el.textContent.includes('Report the message and open the official service separately.'));
-  await act(async () => correct.querySelector('input').click());
-  await act(async () => button('Check answer').click());
-  expect(container.textContent).toContain('Correct — well done!');
+  expect(button('Continue to verification').disabled).toBe(true);
+  expect(container.querySelector('.response-actions')).toBeNull();
+  await act(async () => button('Inspect the request').click());
+  expect(container.textContent).toContain('no support ticket');
+  await act(async () => button('Continue to verification').click());
+  expect(button('Continue to response').disabled).toBe(true);
+  await act(async () => button('Check the support portal').click());
+  await act(async () => button('Continue to response').click());
+  await act(async () => button(lessons[0].options[lessons[0].correct]).click());
+  expect(container.textContent).toContain('Case resolved safely');
   await act(async () => button('Dashboard').click());
   expect(container.querySelector('.stat-grid').textContent).toContain('100%');
   await act(async () => root.unmount());
@@ -39,9 +46,53 @@ test('learner answers, receives feedback, views dashboard, reloads and resets', 
   await act(async () => button('Resume training').click());
   expect(container.textContent).toContain('Invoice verification');
   await act(async () => button('Dashboard').click());
-  jest.spyOn(window,'confirm').mockReturnValue(true);
+  vi.spyOn(window,'confirm').mockReturnValue(true);
   await act(async () => button('Reset practice results').click());
   expect(container.textContent).toContain('Practice results cleared.');
   expect(container.querySelector('.stat-grid').textContent).toContain('0%');
   window.confirm.mockRestore();
+});
+
+test('every level requires investigation and verification before a response; all 39 persist', async () => {
+  await act(async () => root.render(<App/>));
+  await act(async () => button('Start training').click());
+  for (const lesson of lessons) {
+    expect(container.querySelector('#case-title').textContent).toBe(lesson.title);
+    expect(button('Continue to verification').disabled).toBe(true);
+    await act(async () => button(lesson.walkthrough.steps[0].action).click());
+    expect(container.textContent).toContain(lesson.walkthrough.steps[0].evidence);
+    await act(async () => button('Continue to verification').click());
+    expect(button('Continue to response').disabled).toBe(true);
+    await act(async () => button(lesson.walkthrough.steps[1].action).click());
+    await act(async () => button('Continue to response').click());
+    expect(container.textContent).toContain(lesson.walkthrough.steps[1].evidence);
+    expect(container.querySelectorAll('.action-option')).toHaveLength(3);
+    await act(async () => button(lesson.options[lesson.correct]).click());
+    expect(container.textContent).toContain('Case resolved safely');
+    expect(container.textContent).toContain(lesson.walkthrough.handoff);
+    await act(async () => button(lesson.id===39?'View results':'Next level').click());
+  }
+  expect(container.querySelector('.stat-grid').textContent).toContain('100%');
+  expect(Object.keys(JSON.parse(localStorage.getItem('enphisim.training.v1.local')))).toHaveLength(39);
+});
+test('unsafe response gives remediation and permits a guided retry', async () => {
+  await act(async () => root.render(<App/>));
+  await act(async () => button('Start training').click());
+  const first=lessons[0];
+  const investigate=async()=>{
+    await act(async () => button(first.walkthrough.steps[0].action).click());
+    await act(async () => button('Continue to verification').click());
+    await act(async () => button(first.walkthrough.steps[1].action).click());
+    await act(async () => button('Continue to response').click());
+  };
+  await investigate();
+  await act(async () => button(first.options[1]).click());
+  expect(container.textContent).toContain('Case needs remediation');
+  expect(container.textContent).toContain('Recommended response:');
+  await act(async () => button('Retry walkthrough').click());
+  expect(button('Continue to verification').disabled).toBe(true);
+  await investigate();
+  await act(async () => button(first.options[first.correct]).click());
+  expect(container.textContent).toContain('Case resolved safely');
+  expect(JSON.parse(localStorage.getItem('enphisim.training.v1.local'))).toEqual({1:0});
 });

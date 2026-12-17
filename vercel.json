@@ -1,7 +1,7 @@
 {
   "buildCommand": "npm run build --prefix frontend",
-  "outputDirectory": "frontend/build",
-  "framework": "create-react-app",
+  "outputDirectory": "frontend/dist",
+  "framework": "vite",
   "installCommand": "npm ci --prefix frontend",
   "rewrites": [
     {
