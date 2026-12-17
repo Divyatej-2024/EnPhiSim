@@ -2,6 +2,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '../App';
 import { lessons } from './lessons';
+import { scenarios, scenarioThemes } from './scenarios';
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
 vi.mock('@marsidev/react-turnstile', () => ({ Turnstile: () => null }));
 let container, root;
@@ -56,24 +57,39 @@ test('learner answers, receives feedback, views dashboard, reloads and resets', 
 test('every level requires investigation and verification before a response; all 39 persist', async () => {
   await act(async () => root.render(<App/>));
   await act(async () => button('Start training').click());
+  const themes=new Set();
   for (const lesson of lessons) {
+    const scenario=scenarios[lesson.id-1];
+    themes.add(scenario.type);
+    expect(container.querySelector('.scenario-console').dataset.scenario).toBe(scenario.type);
+    expect(container.textContent).toContain(scenario.artifact);
+    expect(container.textContent).toContain(scenario.brief);
+    expect(container.querySelectorAll('.sim-events li')).toHaveLength(1);
     expect(container.querySelector('#case-title').textContent).toBe(lesson.title);
     expect(button('Continue to verification').disabled).toBe(true);
     await act(async () => button(lesson.walkthrough.steps[0].action).click());
     expect(container.textContent).toContain(lesson.walkthrough.steps[0].evidence);
+    expect(container.querySelectorAll('.sim-events li')).toHaveLength(2);
     await act(async () => button('Continue to verification').click());
     expect(button('Continue to response').disabled).toBe(true);
+    expect(container.textContent).toContain(scenario.source);
+    expect(container.querySelector('.sim-trusted .scenario-fields')).toBeNull();
     await act(async () => button(lesson.walkthrough.steps[1].action).click());
+    expect(container.querySelector('.sim-trusted .scenario-fields')).not.toBeNull();
+    expect(container.querySelectorAll('.sim-events li')).toHaveLength(3);
     await act(async () => button('Continue to response').click());
     expect(container.textContent).toContain(lesson.walkthrough.steps[1].evidence);
     expect(container.querySelectorAll('.action-option')).toHaveLength(3);
     await act(async () => button(lesson.options[lesson.correct]).click());
     expect(container.textContent).toContain('Case resolved safely');
     expect(container.textContent).toContain(lesson.walkthrough.handoff);
+    expect(container.textContent).toContain(scenario.safe);
+    expect(container.querySelectorAll('.sim-events li')).toHaveLength(4);
     await act(async () => button(lesson.id===39?'View results':'Next level').click());
   }
   expect(container.querySelector('.stat-grid').textContent).toContain('100%');
   expect(Object.keys(JSON.parse(localStorage.getItem('enphisim.training.v1.local')))).toHaveLength(39);
+  expect([...themes].sort()).toEqual(Object.keys(scenarioThemes).sort());
 });
 test('unsafe response gives remediation and permits a guided retry', async () => {
   await act(async () => root.render(<App/>));
@@ -89,6 +105,7 @@ test('unsafe response gives remediation and permits a guided retry', async () =>
   await act(async () => button(first.options[1]).click());
   expect(container.textContent).toContain('Case needs remediation');
   expect(container.textContent).toContain('Recommended response:');
+  expect(container.textContent).toContain(scenarios[0].unsafe);
   await act(async () => button('Retry walkthrough').click());
   expect(button('Continue to verification').disabled).toBe(true);
   await investigate();
