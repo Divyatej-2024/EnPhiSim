@@ -1,7 +1,7 @@
 import { lessons, modules } from './lessons';
 import { sanitizeAnswers, summarize, nextLesson, saveLocal, localAnswers } from './store';
 
-jest.mock('@supabase/supabase-js', () => ({ createClient: jest.fn() }));
+vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
 
 beforeEach(() => localStorage.clear());
 

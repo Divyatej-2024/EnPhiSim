@@ -130,7 +130,7 @@ function Training() {
 
   return <div className="shell">
     <header className="training-header">
-      <button className="brand" disabled={busy} onClick={() => navigate('/')}><img src={process.env.PUBLIC_URL + '/Enphisim.png'} alt="" /><span>EnPhiSim<small>Security awareness</small></span></button>
+      <button className="brand" disabled={busy} onClick={() => navigate('/')}><img src={import.meta.env.BASE_URL + 'Enphisim.png'} alt="" /><span>EnPhiSim<small>Security awareness</small></span></button>
       <nav aria-label="Main navigation">
         <button className="nav-button" disabled={busy} onClick={() => navigate('/dashboard')}>Dashboard</button>
         <button className="nav-button" disabled={busy} onClick={() => navigate('/about')}>About</button>

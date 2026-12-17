@@ -1,8 +1,8 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '../App';
-jest.mock('@supabase/supabase-js', () => ({ createClient: jest.fn() }));
-jest.mock('@marsidev/react-turnstile', () => ({ Turnstile: () => null }));
+vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
+vi.mock('@marsidev/react-turnstile', () => ({ Turnstile: () => null }));
 let container, root;
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
@@ -39,7 +39,7 @@ test('learner answers, receives feedback, views dashboard, reloads and resets', 
   await act(async () => button('Resume training').click());
   expect(container.textContent).toContain('Invoice verification');
   await act(async () => button('Dashboard').click());
-  jest.spyOn(window,'confirm').mockReturnValue(true);
+  vi.spyOn(window,'confirm').mockReturnValue(true);
   await act(async () => button('Reset practice results').click());
   expect(container.textContent).toContain('Practice results cleared.');
   expect(container.querySelector('.stat-grid').textContent).toContain('0%');
