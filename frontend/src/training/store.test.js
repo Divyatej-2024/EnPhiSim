@@ -14,6 +14,13 @@ test('the course contains 39 unique, complete, defensively framed lessons', () =
     expect(l.correct).toBe((l.id-1)%3);
     expect(l.question).toBeTruthy();
     expect(l.explanation).toBeTruthy();
+    expect(l.walkthrough.id).toBe(l.id);
+    expect(l.walkthrough.steps).toHaveLength(2);
+    for (const step of l.walkthrough.steps) {
+      expect(step.action.length).toBeGreaterThan(5);
+      expect(step.evidence.length).toBeGreaterThan(30);
+    }
+    expect(l.walkthrough.handoff).toBeTruthy();
     expect(JSON.stringify(l)).not.toMatch(/https?:\/\/|<script|<form/i);
   });
 });
