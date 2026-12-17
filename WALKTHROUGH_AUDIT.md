@@ -12,3 +12,7 @@
 Every one of the 39 public lessons is a four-stage walkthrough: inspect fictional evidence, independently verify against a synthetic reference, perform a simulated response, and debrief with a recommended action and case handoff. The learner must reveal each finding to progress; the accumulated record is visible. Incorrect choices are recorded and explained, with an option to retry from the beginning. No live sending, navigation, scanning, credential entry, attachment execution or inference takes place.
 
 Only the final response is persisted using the existing Supabase schema. Unfinished investigation steps restart if the learner leaves or reloads a case; no raw evidence or user-entered data is stored. This deliberately preserves historical records and avoids a schema change. Results remain practice records, not certification or research scores.
+
+## Scenario workspace expansion
+
+The public experience now presents 39 individual synthetic case assignments, each with four artifact metadata fields, a separate authorized reference with three fields, and distinct safe/unsafe case outcomes. Eight visually distinct templates reflect the work channel (mail, finance, file, browser, mobile, identity, voice and security operations). The activity log updates immediately as the learner inspects, verifies and responds; displayed case times are fictional scenario time, not a real incident feed. No external communication or artifact execution occurs. All state remains in the current lesson except the existing final response record.

@@ -1,4 +1,5 @@
 import { lessons, modules } from './lessons';
+import { scenarios, scenarioThemes } from './scenarios';
 import { sanitizeAnswers, summarize, nextLesson, saveLocal, localAnswers } from './store';
 
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
@@ -42,4 +43,18 @@ test('accuracy, resume, replacement and reset match the saved choices', () => {
   expect(nextLesson(localAnswers())).toBeNull();
   saveLocal({});
   expect(nextLesson(localAnswers())).toBe(1);
+});
+
+test('each level has distinct fictional case data and a safe, inert template', () => {
+  expect(scenarios).toHaveLength(39);
+  expect(new Set(scenarios.map(s=>s.artifact)).size).toBe(39);
+  scenarios.forEach((s,i)=>{
+    expect(s.id).toBe(lessons[i].id);
+    expect(scenarioThemes[s.type]).toBeTruthy();
+    expect(s.brief.length).toBeGreaterThan(45);
+    expect(s.fields).toHaveLength(4);
+    expect(s.reference).toHaveLength(3);
+    expect(s.safe).not.toBe(s.unsafe);
+    expect(JSON.stringify(s)).not.toMatch(/https?:\/\/|<script|<form|mailto:|javascript:/i);
+  });
 });
