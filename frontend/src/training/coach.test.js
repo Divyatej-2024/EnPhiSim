@@ -45,3 +45,7 @@ test('model support is optional and explicit creation uses matching language opt
   await createCoachModel(api);
   expect(api.create.mock.calls[0][0].expectedInputs).toEqual(api.availability.mock.calls[0][0].expectedInputs);
 });
+test('global concept questions use reviewed expanded curriculum definitions',()=>{
+  expect(coachReply('explain',{question:'What is network access control?'})).toContain('NAC applies identity');
+  expect(coachReply('explain',{question:'Explain digital signatures'})).toContain('integrity and authenticity');
+});

@@ -1,3 +1,4 @@
+import { expansion, domains } from './curriculum';
 // Fictional defensive work items. No rendered email bodies, links, real identities,
 // credential fields, executable attachments, or externally delivered communications.
 const records = [
@@ -42,9 +43,9 @@ const records = [
   ['soc','You are the assigned analyst for a combined identity, account and payment case. Coordinate the findings and decide on a defensive handoff.','Capstone · correlated case',[['Signal 1','Inconsistent identity'],['Signal 2','Unexpected sign-in alert'],['Signal 3','Unverified payment request'],['Incident state','Needs coordinated review']],'Combined control record',[['Identity and payment','Verification and approval pending'],['Account','MFA protection and review'],['Reporting','Security coordination required']],'Coordinated handoff recorded; identity, account and payment controls remain protected.','Relying on a single signal or control may leave other parts of the incident unresolved.'],
 ];
 
-export const scenarios = records.map(([type, brief, artifact, fields, source, reference, safe, unsafe], index) => ({
+export const scenarios = [...records.map(([type, brief, artifact, fields, source, reference, safe, unsafe], index) => ({
   id:index+1, type, brief, artifact, fields, source, reference, safe, unsafe,
-}));
+})), ...expansion.map(c=>c.scenario)];
 export const scenarioThemes = {
   mail:{name:'Mail triage',icon:'✉',panel:'Reported inbox'},
   finance:{name:'Finance operations',icon:'£',panel:'Approval workstation'},
@@ -54,4 +55,8 @@ export const scenarioThemes = {
   identity:{name:'Identity operations',icon:'◉',panel:'Account security console'},
   voice:{name:'Call handling',icon:'♧',panel:'Call report console'},
   soc:{name:'Incident response',icon:'▦',panel:'Security operations desk'},
+  ...Object.fromEntries(domains.filter(d=>!['soc','identity','network','endpoint','governance'].includes(d.type)).map(d=>[d.type,{name:d.name,icon:d.icon,panel:d.role+' workspace'}])),
+  network:{name:'Network operations',icon:'⌁',panel:'Network telemetry console'},
+  endpoint:{name:'Endpoint operations',icon:'▣',panel:'Endpoint security console'},
+  governance:{name:'Governance and risk',icon:'◇',panel:'Control assurance register'},
 };

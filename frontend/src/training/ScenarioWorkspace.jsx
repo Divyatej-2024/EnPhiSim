@@ -17,6 +17,7 @@ function Artifact({ scenario, opened, action, onInspect, busy }) {
     {type==='identity' && <div className="sim-appbar"><span>Accounts / events</span><span>Review required</span></div>}
     {type==='voice' && <div className="sim-appbar"><span>Call history</span><span>Summary only · no audio</span></div>}
     {type==='soc' && <div className="sim-appbar"><span>Case queue / active investigation</span><span className="sim-status amber">Open</span></div>}
+    {!['browser','mobile','mail','finance','file','identity','voice','soc'].includes(type)&&<div className="sim-appbar"><span>{theme.panel}</span><span className="sim-status amber">Read-only evidence</span></div>}
     <div className="sim-artifact-body">
       <div className="sim-record-heading"><span className="sim-record-icon" aria-hidden="true">{theme.icon}</span><div><span className="sim-meta">{theme.panel}</span><h3>{artifact}</h3></div></div>
       <Fields fields={fields}/>

@@ -1,3 +1,4 @@
+import { expansion, domains } from './curriculum';
 import { walkthroughs } from './walkthroughs';
 
 // Fictional defensive case decisions; no live URLs or credential inputs.
@@ -43,10 +44,10 @@ const rows = [
   ['Final assessment','Which habit best protects against evolving phishing threats?','Trust familiar branding and urgent language.','Rely entirely on an automated classifier.','Combine independent verification, approved controls, MFA and timely reporting.','Technology supports judgment but does not replace verification and reporting.'],
 ];
 export const COURSE_VERSION = 1;
-export const lessons = rows.map(([title, question, ...rest], index) => ({
+export const lessons = [...rows.map(([title, question, ...rest], index) => ({
   id: index + 1, title, question, options: rest.slice(0, 3),
   explanation: rest[3], correct: index % 3,
   module: Math.min(6, Math.floor(index / 7) + 1),
   walkthrough: walkthroughs[index],
-}));
-export const modules = ['Fundamentals', 'Links and messages', 'Workplace security', 'Identity and files', 'Advanced threats', 'Incident response'];
+})), ...expansion.map(c=>c.lesson)];
+export const modules = ['Fundamentals', 'Links and messages', 'Workplace security', 'Identity and files', 'Advanced threats', 'Incident response', ...domains.map(d=>d.name)];

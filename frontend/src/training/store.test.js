@@ -6,10 +6,10 @@ vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
 
 beforeEach(() => localStorage.clear());
 
-test('the course contains 39 unique, complete, defensively framed lessons', () => {
-  expect(lessons).toHaveLength(39);
-  expect(new Set(lessons.map(l => l.id)).size).toBe(39);
-  expect(modules).toHaveLength(6);
+test('the course contains 126 unique, complete, defensively framed lessons', () => {
+  expect(lessons).toHaveLength(126);
+  expect(new Set(lessons.map(l => l.id)).size).toBe(126);
+  expect(modules).toHaveLength(21);
   lessons.forEach(l => {
     expect(l.options).toHaveLength(3);
     expect(l.correct).toBe((l.id-1)%3);
@@ -26,7 +26,7 @@ test('the course contains 39 unique, complete, defensively framed lessons', () =
   });
 });
 test('only valid course answers survive saved data parsing', () => {
-  expect(sanitizeAnswers({1:0,2:2,3:3,4:'0',40:0,foo:1})).toEqual({1:0,2:2});
+  expect(sanitizeAnswers({1:0,2:2,3:3,4:'0',40:0,127:0,foo:1})).toEqual({1:0,2:2,40:0});
   localStorage.setItem('enphisim.training.v1.local','invalid-json');
   expect(localAnswers()).toEqual({});
   expect(sanitizeAnswers(null)).toEqual({});
@@ -46,8 +46,8 @@ test('accuracy, resume, replacement and reset match the saved choices', () => {
 });
 
 test('each level has distinct fictional case data and a safe, inert template', () => {
-  expect(scenarios).toHaveLength(39);
-  expect(new Set(scenarios.map(s=>s.artifact)).size).toBe(39);
+  expect(scenarios).toHaveLength(126);
+  expect(new Set(scenarios.map(s=>s.artifact)).size).toBe(126);
   scenarios.forEach((s,i)=>{
     expect(s.id).toBe(lessons[i].id);
     expect(scenarioThemes[s.type]).toBeTruthy();
