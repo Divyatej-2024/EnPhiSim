@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { lessons, modules } from './lessons';
 import { scenarios } from './scenarios';
 import ScenarioWorkspace from './ScenarioWorkspace';
+import Coach from './Coach';
 
 const optionOrders = [[1, 0, 2], [2, 1, 0], [0, 2, 1], [2, 0, 1], [1, 2, 0], [0, 1, 2]];
 const stages = ['Inspect', 'Verify', 'Respond', 'Debrief'];
@@ -57,5 +58,6 @@ export default function Walkthrough({ lesson, answers, busy, onSave, onNext }) {
       </div>
     </div>}
     </ScenarioWorkspace>
+    <Coach embedded lesson={lesson} stage={stage} revealed={revealed} answers={answers}/>
   </section>;
 }
