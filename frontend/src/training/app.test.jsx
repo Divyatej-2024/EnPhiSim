@@ -113,3 +113,35 @@ test('unsafe response gives remediation and permits a guided retry', async () =>
   expect(container.textContent).toContain('Case resolved safely');
   expect(JSON.parse(localStorage.getItem('enphisim.training.v1.local'))).toEqual({1:0});
 });
+
+test('assistant is accessible in every case and preserves the walkthrough gate',async()=>{
+  await act(async()=>root.render(<App/>));
+  await act(async()=>button('Start training').click());
+  await act(async()=>button('Ask assistant').click());
+  await act(async()=>button('Give me a hint').click());
+  expect(container.querySelector('.coach-answer').textContent).toContain('Inspect the request');
+  expect(button('Continue to verification').disabled).toBe(true);
+  await act(async()=>button('Inspect the request').click());
+  expect(container.querySelector('.coach-answer')).toBeNull();
+  await act(async()=>button('What evidence should I inspect?').click());
+  expect(container.querySelector('.coach-answer').textContent).toContain(lessons[0].walkthrough.steps[0].evidence);
+  await act(async()=>button('Assistant').click());
+  expect(container.textContent).toContain('Your security coach');
+  await act(async()=>button('What should I learn next?').click());
+  expect(container.querySelector('.coach-answer').textContent).toContain('Level 1');
+});
+test('learning centre searches and filters real scenarios and opens a case',async()=>{
+  await act(async()=>root.render(<App/>));
+  await act(async()=>button('Learning centre').click());
+  expect(container.querySelectorAll('.catalog-row')).toHaveLength(39);
+  const select=container.querySelectorAll('.library-controls select')[1];
+  await act(async()=>{select.value='finance';select.dispatchEvent(new Event('change',{bubbles:true}));});
+  expect(container.querySelectorAll('.catalog-row')).toHaveLength(scenarios.filter(s=>s.type==='finance').length);
+  await act(async()=>button('Security glossary').click());
+  expect(container.querySelectorAll('.concept-list details').length).toBeGreaterThan(5);
+  await act(async()=>button('Response playbook').click());
+  expect(container.textContent).toContain('Defensive response checklist');
+  await act(async()=>button('Scenario catalogue').click());
+  await act(async()=>button('Open case').click());
+  expect(container.querySelector('.scenario-console')).not.toBeNull();
+});

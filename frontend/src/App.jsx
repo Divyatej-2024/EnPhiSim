@@ -2,14 +2,18 @@ import React, { useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { lessons, modules } from './training/lessons';
 import Walkthrough from './training/Walkthrough';
+import Coach from './training/Coach';
+import LearningHub from './training/LearningHub';
+import { scenarios, scenarioThemes } from './training/scenarios';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { captchaSiteKey, configured, localAnswers, saveLocal, summarize, nextLesson, openCloud, saveCloud, clearCloud } from './training/store';
 import './index.css';
 import './training/training.css';
 
-function Dashboard({ answers, onOpen, onReset, busy }) {
+function Dashboard({ answers, onOpen, onReset, busy, onLibrary, onAssistant }) {
   const stats = summarize(answers);
   const remaining = nextLesson(answers);
+  const review = lessons.filter(l=>Object.hasOwn(answers,l.id)&&answers[l.id]!==l.correct);
   return <section className="training-card">
     <div className="eyebrow">Your learning record</div>
     <h1>Training overview</h1>
@@ -20,6 +24,7 @@ function Dashboard({ answers, onOpen, onReset, busy }) {
       <div><strong>{stats.accuracy}%</strong><span>Safe response rate</span></div>
     </div>
     <button className="primary" onClick={() => onOpen(remaining || 1)}>{remaining ? 'Continue training' : 'Review course'}</button>
+    <div className="dashboard-recommend"><div><h2>{review.length?'Recommended review':'Recommended next step'}</h2><p>{review.length?review.length+' saved responses need review. Revisit those cases to improve your decisions.':remaining?'Start the next uncompleted case and use the assistant if you need guidance.':'All 39 cases have a recorded response. Revisit the final assessment.'}</p></div><button className="secondary" onClick={()=>onOpen(review[0]?.id||remaining||39)}>{review.length?'Review next case':'Open recommended case'}</button><button className="secondary" onClick={onAssistant}>Get coaching</button></div>
     <h2>Learning modules</h2>
     <div className="module-list">{modules.map((module,i) => {
       const items = lessons.filter(l => l.module === i+1);
@@ -30,6 +35,8 @@ function Dashboard({ answers, onOpen, onReset, busy }) {
         <button className="secondary" onClick={() => onOpen(items.find(l => !Object.hasOwn(answers,l.id))?.id || items[0].id)}>Open</button>
       </div>;
     })}</div>
+    <h2>Workspace coverage</h2><div className="coverage-grid">{Object.entries(scenarioThemes).map(([id,t])=>{const items=scenarios.filter(s=>s.type===id);const completed=items.filter(s=>Object.hasOwn(answers,s.id)).length;return <div key={id}><span aria-hidden="true">{t.icon}</span><strong>{t.name}</strong><progress value={completed} max={items.length}/><small>{completed} / {items.length} recorded</small></div>})}</div>
+    <button className="secondary" onClick={onLibrary}>Browse all cases</button>
     <div className="reset"><button className="secondary danger" disabled={busy || stats.done === 0} onClick={onReset}>Reset practice results</button></div>
   </section>;
 }
@@ -102,6 +109,8 @@ function Training() {
       <button className="brand" disabled={busy} onClick={() => navigate('/')}><img src={import.meta.env.BASE_URL + 'Enphisim.png'} alt="" /><span>EnPhiSim<small>Security awareness</small></span></button>
       <nav aria-label="Main navigation">
         <button className="nav-button" disabled={busy} onClick={() => navigate('/dashboard')}>Dashboard</button>
+        <button className="nav-button" disabled={busy} onClick={() => navigate('/library')}>Learning centre</button>
+        <button className="nav-button assistant-nav" disabled={busy} onClick={() => navigate('/assistant')}>Assistant</button>
         <button className="nav-button" disabled={busy} onClick={() => navigate('/about')}>About</button>
         <span className={'storage-status ' + (cloud?'connected':'')}><span className="status-dot"/>{cloud ? 'Supabase connected' : 'Local practice'}</span>
       </nav>
@@ -125,11 +134,13 @@ function Training() {
         {error && <div role="alert" className="notice error">{error}</div>}
         {info && <div role="status" className="notice">{info}</div>}
         <Routes>
-          <Route path="/" element={<section className="training-card welcome"><div className="eyebrow">Defensive cybersecurity training</div><h1>Recognize the warning signs.</h1><p className="lead">Build practical phishing awareness in 39 simulated investigations. Work through an inbox, account console, finance workstation and incident queue; inspect evidence, verify independently, and record your response.</p><div className="welcome-details"><div><strong>39</strong><span>Guided cases</span></div><div><strong>6</strong><span>Learning modules</span></div><div><strong>Private</strong><span>Practice results</span></div></div><p>All cases use fictional evidence, with no real links, attachments, password fields or email delivery. This demo does not enroll research participants or provide live ML inference.</p><button className="primary" disabled={busy} onClick={()=>open(nextLesson(answers)||1)}>{stats.done ? 'Resume training' : 'Start training'}</button></section>}/>
+          <Route path="/" element={<section className="training-card welcome"><div className="eyebrow">Defensive cybersecurity training</div><h1>Recognize the warning signs.</h1><p className="lead">Build practical phishing awareness in 39 simulated investigations. Work through an inbox, account console, finance workstation and incident queue; inspect evidence, verify independently, and record your response.</p><div className="welcome-details"><div><strong>39</strong><span>Guided cases</span></div><div><strong>6</strong><span>Learning modules</span></div><div><strong>Private</strong><span>Practice results</span></div></div><p>All cases use fictional evidence, with no real links, attachments, password fields or email delivery. This demo does not enroll research participants or provide live ML inference.</p><div className="welcome-actions"><button className="primary" disabled={busy} onClick={()=>open(nextLesson(answers)||1)}>{stats.done ? 'Resume training' : 'Start training'}</button><button className="secondary" onClick={()=>navigate('/library')}>Explore scenarios</button><button className="secondary" onClick={()=>navigate('/assistant')}>Meet your assistant</button></div><h2>Practice across eight workspaces</h2><div className="welcome-workspaces">{Object.values(scenarioThemes).map(t=><div key={t.name}><span aria-hidden="true">{t.icon}</span><strong>{t.name}</strong></div>)}</div><h2>How training works</h2><div className="home-phases">{['Inspect the case','Verify trusted records','Choose a response','Review the outcome'].map((p,i)=><div key={p}><span>{i+1}</span>{p}</div>)}</div></section>}/>
           <Route path="/game" element={<Walkthrough key={lessonId+'-'+(userId||'local')} lesson={lesson} answers={answers} busy={busy} onSave={save} onNext={()=>lessonId===39?navigate('/dashboard'):open(lessonId+1)}/>}/>
-          <Route path="/dashboard" element={<Dashboard answers={answers} onOpen={open} onReset={reset} busy={busy}/>}/>
+          <Route path="/dashboard" element={<Dashboard answers={answers} onOpen={open} onReset={reset} busy={busy} onLibrary={()=>navigate("/library")} onAssistant={()=>navigate("/assistant")}/>}/>
+          <Route path="/library" element={<LearningHub answers={answers} onOpen={open}/>}/>
+          <Route path="/assistant" element={<section className="training-card"><p className="eyebrow">Learning support</p><h1>Your security coach</h1><p className="lead">Get help with the defensive investigation process without revealing case answers before you complete the walkthrough.</p><Coach answers={answers}/><button className="secondary" onClick={()=>open(nextLesson(answers)||1)}>Return to practice</button></section>}/>
           <Route path="/thankyou" element={<Navigate to="/dashboard" replace/>}/>
-          <Route path="/about" element={<section className="training-card"><div className="eyebrow">Project information</div><h1>About EnPhiSim</h1><p>EnPhiSim is a phishing-awareness education project. This portfolio practice mode offers safe defensive decision-making exercises and individual progress tracking.</p><h2>Privacy</h2><p>Local mode saves lesson choices in this browser. Cloud mode uses Supabase authentication and stores only a pseudonymous account ID, course version, lesson number, selected response and computed correctness. Hosting and authentication providers may process technical data. Reset clears practice results in the selected mode; it does not delete the authentication identity.</p><h2>Machine-learning research</h2><p>The original Express and Python research services remain in the repository for separate authorized evaluation. Live model predictions are not available in this practice mode; results are based solely on the lessons’ answer key.</p><button className="primary" onClick={()=>navigate('/dashboard')}>Return to dashboard</button></section>}/>
+          <Route path="/about" element={<section className="training-card"><div className="eyebrow">Project information</div><h1>About EnPhiSim</h1><p>EnPhiSim is a phishing-awareness education project. This portfolio practice mode offers safe defensive decision-making exercises and individual progress tracking.</p><h2>Privacy</h2><p>Local mode saves lesson choices in this browser. Cloud mode uses Supabase authentication and stores only a pseudonymous account ID, course version, lesson number, selected response and computed correctness. Hosting and authentication providers may process technical data. Reset clears practice results in the selected mode; it does not delete the authentication identity.</p><h2>Training assistant</h2><p>The assistant uses reviewed guidance. Optional on-device browser AI classifies coaching questions into approved topics; it does not make real security decisions. Chat is transient and is not stored in the cloud. Do not share personal data, real credentials or live incident details.</p><h2>Machine-learning research</h2><p>The original Express and Python research services remain in the repository for separate authorized evaluation. Live model predictions are not available in this practice mode; results are based solely on the lessons’ answer key.</p><button className="primary" onClick={()=>navigate('/dashboard')}>Return to dashboard</button></section>}/>
           <Route path="/model-metrics" element={<Navigate to="/about" replace/>}/>
           <Route path="*" element={<Navigate to="/" replace/>}/>
         </Routes>
