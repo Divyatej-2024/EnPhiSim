@@ -54,7 +54,7 @@ test('learner answers, receives feedback, views dashboard, reloads and resets', 
   window.confirm.mockRestore();
 });
 
-test('every level requires investigation and verification before a response; all 39 persist', async () => {
+test('every level requires investigation and verification before a response; all 126 persist', async () => {
   await act(async () => root.render(<App/>));
   await act(async () => button('Start training').click());
   const themes=new Set();
@@ -85,12 +85,12 @@ test('every level requires investigation and verification before a response; all
     expect(container.textContent).toContain(lesson.walkthrough.handoff);
     expect(container.textContent).toContain(scenario.safe);
     expect(container.querySelectorAll('.sim-events li')).toHaveLength(4);
-    await act(async () => button(lesson.id===39?'View results':'Next level').click());
+    await act(async () => button(lesson.id===lessons.length?'View results':'Next level').click());
   }
   expect(container.querySelector('.stat-grid').textContent).toContain('100%');
-  expect(Object.keys(JSON.parse(localStorage.getItem('enphisim.training.v1.local')))).toHaveLength(39);
+  expect(Object.keys(JSON.parse(localStorage.getItem('enphisim.training.v1.local')))).toHaveLength(lessons.length);
   expect([...themes].sort()).toEqual(Object.keys(scenarioThemes).sort());
-});
+}, 30000);
 test('unsafe response gives remediation and permits a guided retry', async () => {
   await act(async () => root.render(<App/>));
   await act(async () => button('Start training').click());
@@ -133,7 +133,7 @@ test('assistant is accessible in every case and preserves the walkthrough gate',
 test('learning centre searches and filters real scenarios and opens a case',async()=>{
   await act(async()=>root.render(<App/>));
   await act(async()=>button('Learning centre').click());
-  expect(container.querySelectorAll('.catalog-row')).toHaveLength(39);
+  expect(container.querySelectorAll('.catalog-row')).toHaveLength(lessons.length);
   const select=container.querySelectorAll('.library-controls select')[1];
   await act(async()=>{select.value='finance';select.dispatchEvent(new Event('change',{bubbles:true}));});
   expect(container.querySelectorAll('.catalog-row')).toHaveLength(scenarios.filter(s=>s.type==='finance').length);
@@ -144,4 +144,16 @@ test('learning centre searches and filters real scenarios and opens a case',asyn
   await act(async()=>button('Scenario catalogue').click());
   await act(async()=>button('Open case').click());
   expect(container.querySelector('.scenario-console')).not.toBeNull();
+});
+test('module filter opens new network cases and enables the new walkthrough',async()=>{
+  await act(async()=>root.render(<App/>));
+  await act(async()=>button('Learning centre').click());
+  const moduleSelect=container.querySelectorAll('.library-controls select')[2];
+  const target=lessons.find(l=>l.title==='IP addressing and segmentation');
+  await act(async()=>{moduleSelect.value=String(target.module);moduleSelect.dispatchEvent(new Event('change',{bubbles:true}));});
+  expect(container.querySelectorAll('.catalog-row')).toHaveLength(lessons.filter(l=>l.module===target.module).length);
+  await act(async()=>button('Open case').click());
+  expect(container.querySelector('#case-title').textContent).toBe(target.title);
+  expect(container.querySelector('.module-picker select').value).toBe(String(target.module));
+  expect(container.querySelector('.scenario-console').dataset.scenario).toBe('network');
 });

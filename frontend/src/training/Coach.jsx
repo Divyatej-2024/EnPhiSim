@@ -43,7 +43,7 @@ export default function Coach({lesson,stage=0,revealed=false,answers={},embedded
     let useAI=false;
     if(!intent&&session.current){const r=await classifyWithModel(session.current,text,controller.current?.signal);selected=r.intent;useAI=r.usedAI;}
     if(id!==generation.current)return;
-    setMessages(old=>[...old.slice(-7),{question:text.slice(0,240),answer:coachReply(selected,{lesson,stage,revealed,answers}),mode:useAI?'On-device AI assisted':'Reviewed guidance'}]);
+    setMessages(old=>[...old.slice(-7),{question:text.slice(0,240),answer:coachReply(selected,{lesson,stage,revealed,answers,question:text}),mode:useAI?'On-device AI assisted':'Reviewed guidance'}]);
     setWorking(false);
   }
   return <section className={'coach-panel '+(embedded?'coach-embedded':'')} aria-label="EnPhiSim training assistant">

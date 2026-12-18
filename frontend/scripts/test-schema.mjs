@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 
 // Local PostgreSQL engine with a minimal equivalent of the Supabase Auth roles.
@@ -33,6 +33,17 @@ try {
     [{lesson_id:1,is_correct:true},{lesson_id:2,is_correct:false}]);
   await assert.rejects(insert(second,3,2), /row-level security/);
   await assert.rejects(insert(first,40,0), /check constraint/);
+  await db.exec('reset role');
+  const migrations=new URL('../../supabase/migrations/',import.meta.url);
+  const extension=(await readdir(migrations)).find(name=>name.endsWith('_expand_training_curriculum.sql'));
+  assert.ok(extension,'Expansion migration required');
+  await db.exec(await readFile(new URL(extension,migrations),'utf8'));
+  await asUser(first);
+  assert.deepEqual((await db.query('select lesson_id,is_correct from public.enphisim_training_progress order by lesson_id')).rows,[{lesson_id:1,is_correct:true},{lesson_id:2,is_correct:false}]);
+  await assert.rejects(insert(first,127,0), /check constraint/);
+  await insert(first,40,0);
+  assert.equal((await db.query('select is_correct from public.enphisim_training_progress where lesson_id=40')).rows[0].is_correct,true);
+  await db.query('delete from public.enphisim_training_progress where lesson_id=40');
   await assert.rejects(insert(first,3,3), /check constraint/);
   await assert.rejects(db.query('update public.enphisim_training_progress set user_id=$1 where lesson_id=1',[second]), /row-level security/);
   await asUser(second);
@@ -48,9 +59,9 @@ try {
   assert.equal((await db.query('select * from public.enphisim_training_progress')).rows.length,1);
   await asUser(first);
   await assert.rejects(db.query('insert into public.enphisim_training_progress(user_id,lesson_id,answer_index,is_correct) values ($1,3,0,true)',[first]), {code:'428C9'});
-  // Verify the generated answer key for all 39 lessons, not only two examples.
-  await db.query('insert into public.enphisim_training_progress(user_id,lesson_id,answer_index) select $1, n, (n-1)%3 from generate_series(1,39) n',[first]);
-  assert.equal((await db.query('select count(*)::int as n from public.enphisim_training_progress where is_correct')).rows[0].n,39);
+  // Verify the generated answer key for all 126 lessons, not only two examples.
+  await db.query('insert into public.enphisim_training_progress(user_id,lesson_id,answer_index) select $1, n, (n-1)%3 from generate_series(1,126) n',[first]);
+  assert.equal((await db.query('select count(*)::int as n from public.enphisim_training_progress where is_correct')).rows[0].n,126);
   await asUser('');
   assert.equal((await db.query('select * from public.enphisim_training_progress')).rows.length,0);
   await assert.rejects(insert(first,1,0), /row-level security/);

@@ -1,6 +1,6 @@
 # EnPhiSim
 
-EnPhiSim is a defensive phishing-awareness education project. The current portfolio application provides **39 fictional decision-making lessons across six modules**, individual progress tracking, feedback, and optional Supabase cloud persistence. It runs independently of the original MongoDB/Express/ML services.
+EnPhiSim is a defensive cybersecurity education project. The current portfolio application provides **126 fictional investigation walkthroughs across 21 modules**, individual progress tracking, feedback, and optional Supabase cloud persistence. It runs independently of the original MongoDB/Express/ML services.
 
 ## Run the practice application
 

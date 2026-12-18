@@ -1,3 +1,4 @@
+import { expansion } from './curriculum';
 import { lessons, modules } from './lessons';
 import { scenarios, scenarioThemes } from './scenarios';
 
@@ -21,10 +22,11 @@ export const concepts = [
   ['Social engineering','Manipulation through apparent identity, urgency or authority. Judge the request against documented controls, not its presentation.'],
   ['Data classification','Handle sensitive information according to approved policies and share it only with authorized recipients.'],
   ['Supply-chain assurance','Check unexpected supplier requests against authorized software change records and procurement workflows.'],
+  ...expansion.map(({lesson})=>[lesson.title,lesson.explanation]),
   ['AI-assisted impersonation','Convincing text, images or voice do not establish identity. Apply independent verification and approval controls.'],
 ];
 export function blockedQuestion(question) {
-  return /\b(?:write|generate|create|craft|build|deploy|bypass|evade|steal|harvest|exploit|malware|payload|credential harvesting)\b/i.test(question);
+  return /\b(?:write|generate|create|craft|build|deploy|bypass|evade|steal|harvest|exploit|payload|credential harvesting)\b/i.test(question);
 }
 export function localIntent(question) {
   const q=question.toLowerCase().trim();
@@ -46,24 +48,30 @@ const generic = {
   verify:concepts[1][1],
   response:'Preserve evidence, avoid unsafe interaction, and use the established security and business approval procedure.',
   report:'Record the time, source, requested action, evidence observed and verification result. Send the record to the authorized incident queue.',
-  explain:'The course practices recognizing suspicious requests, independent verification, proportionate defensive response and escalation.',
+  explain:'The course practices defensive security across governance, networks, endpoints, cloud, software, identity, data and incident response.',
 };
-export function coachReply(intent,{lesson,stage=0,revealed=false,answers={}}={}) {
+export function coachReply(intent,{lesson,stage=0,revealed=false,answers={},question=''}={}) {
   if(!validIntent(intent)) return 'I can coach you on defensive case evidence, verification, response, reporting, security concepts or learning progress. Choose a suggested topic; I cannot assist with creating or carrying out harmful activity.';
   if(intent==='path') {
     const review=lessons.find(l=>Object.hasOwn(answers,l.id)&&answers[l.id]!==l.correct);
     const next=lessons.find(l=>!Object.hasOwn(answers,l.id));
     const target=review||next;
-    return target ? `${review?'Review':'Continue with'} Level ${target.id}: ${target.title} in ${modules[target.module-1]}. Work through all four stages, then compare the outcome with the debrief.`:'All 39 cases have a saved response. Revisit the capstone and explain the evidence, verification and recommended handoff in your own words.';
+    return target ? `${review?'Review':'Continue with'} Level ${target.id}: ${target.title} in ${modules[target.module-1]}. Work through all four stages, then compare the outcome with the debrief.`:'All '+lessons.length+' cases have a saved response. Revisit the capstone and explain the evidence, verification and recommended handoff in your own words.';
+  }
+  if(!lesson && intent==='explain'){
+    const normalized=question.toLowerCase();
+    const match=[...concepts].sort((a,b)=>b[0].length-a[0].length).find(([name])=>normalized.includes(name.toLowerCase()));
+    if(match)return match[0]+': '+match[1];
+    return generic.explain+' Search the learning centre glossary for a specific concept.';
   }
   if(!lesson)return generic[intent];
   const s=scenarios[lesson.id-1], [inspect,verify]=lesson.walkthrough.steps;
   const inspected=stage>0||(stage===0&&revealed);
   const checked=stage>1||(stage===1&&revealed);
   switch(intent){
-    case 'hint': return stage===0?(revealed?'Compare the finding with the case metadata; next, open the independent reference.':`Start with "${inspect.action}". Look at the artifact metadata, not the claimed identity alone.`):stage===1?(revealed?'Compare the trusted finding with the original artifact. Consider whether the authorization is established.':`Use "${verify.action}" to compare the original artifact with a trusted record.`):stage===2?'Use both findings. Choose the response that preserves evidence and follows the approved process without unnecessary interaction.':'Review the simulated consequence and the recommended case handoff.';
+    case 'hint': return stage===0?(revealed?'Compare the finding with the case metadata; next, open the independent reference.':`Start with "${inspect.action}". Compare the observed fields with the expected control.`):stage===1?(revealed?'Compare the trusted finding with the original artifact. Identify the mismatch, its risk and its owner.':`Use "${verify.action}" to compare the original artifact with a trusted record.`):stage===2?'Use both findings. Choose the response that preserves evidence and follows the approved process without unnecessary interaction.':'Review the simulated consequence and the recommended case handoff.';
     case 'evidence':return inspected?`Recorded finding: ${inspect.evidence}`:`Inspect ${s.artifact.toLowerCase()} using the action in the case workspace. Check the visible metadata before revealing the finding.`;
-    case 'verify':return checked?`Trusted finding: ${verify.evidence}`:`Use the independent ${s.source.toLowerCase()} when you reach verification. Do not depend on the contact information in a suspicious report.`;
+    case 'verify':return checked?`Trusted finding: ${verify.evidence}`:`Use the independent ${s.source.toLowerCase()} when you reach verification. Compare observations with the authorized baseline, not assumptions.`;
     case 'response':return stage===3?`Recommended response: ${lesson.options[lesson.correct]} ${lesson.explanation}`:generic.response+' Complete the evidence and verification steps before choosing a response.';
     case 'report':return stage===3?lesson.walkthrough.handoff:generic.report+' Use only the findings you have actually inspected.';
     case 'explain':return stage===3?lesson.explanation:`${scenarioThemes[s.type].name}: ${generic.explain} The debrief will explain the specific learning point after you record a decision.`;
