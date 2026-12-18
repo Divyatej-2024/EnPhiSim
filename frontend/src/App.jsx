@@ -52,6 +52,8 @@ function Training() {
   const [info,setInfo] = useState('');
   const [showChallenge,setShowChallenge] = useState(false);
   const [captchaToken,setCaptchaToken] = useState(null);
+  const [captchaIssue,setCaptchaIssue] = useState('');
+  const [captchaAttempt,setCaptchaAttempt] = useState(0);
   const stats = summarize(answers);
   const lesson = lessons[lessonId-1];
   const cloud = Boolean(userId);
@@ -59,7 +61,7 @@ function Training() {
 
   async function connect() {
     if (busy || cloud) return;
-    if (captchaSiteKey && !captchaToken) { setShowChallenge(true); return; }
+    if (captchaSiteKey && !captchaToken) { setCaptchaIssue(''); setShowChallenge(true); return; }
     setBusy(true); setError(''); setInfo('');
     try {
       const result = await openCloud(captchaToken);
@@ -70,7 +72,7 @@ function Training() {
       navigate('/dashboard');
     } catch {
       setError('Could not connect to Supabase. Check the project, anonymous sign-in setting and database migration, or continue locally.');
-    } finally { setBusy(false); setShowChallenge(false); setCaptchaToken(null); }
+    } finally { setBusy(false); setShowChallenge(false); setCaptchaToken(null); setCaptchaIssue(''); }
   }
 
   async function save(id, answer) {
@@ -126,7 +128,7 @@ function Training() {
           <h3>Save your progress</h3>
           <p>{cloud ? 'Your answers are stored in a private Supabase practice record.' : 'Practice is saved on this browser. Optional cloud storage uses a pseudonymous account.'}</p>
           {cloud ? <button className="secondary" disabled={busy} onClick={toLocal}>Switch to local</button> : <button className="secondary" disabled={!configured || busy} onClick={connect}>{busy ? 'Connecting…' : 'Connect Supabase'}</button>}
-          {showChallenge && !cloud && <div className="captcha-box"><Turnstile siteKey={captchaSiteKey} options={{size:'flexible',theme:'dark'}} onSuccess={setCaptchaToken} onExpire={()=>setCaptchaToken(null)} onError={()=>setCaptchaToken(null)}/><button className="secondary" disabled={!captchaToken || busy} onClick={connect}>Confirm connection</button></div>}
+          {showChallenge && !cloud && <div className="captcha-box"><p>Complete the security check to connect cloud storage.</p><Turnstile key={captchaAttempt} siteKey={captchaSiteKey} options={{size:'flexible',theme:'dark'}} onSuccess={token=>{setCaptchaToken(token);setCaptchaIssue('');}} onExpire={()=>{setCaptchaToken(null);setCaptchaIssue('Security check expired. Please complete it again.');}} onError={()=>{setCaptchaToken(null);setCaptchaIssue('Security check could not load. Check your connection or browser privacy settings, then retry.');}}/>{captchaIssue && <p role="alert">{captchaIssue}</p>}{captchaIssue && <button className="secondary" disabled={busy} onClick={()=>{setCaptchaToken(null);setCaptchaIssue('');setCaptchaAttempt(n=>n+1);}}>Retry security check</button>}<button className="secondary" disabled={!captchaToken || busy} onClick={connect}>Confirm connection</button></div>}
           {!configured && <small>Cloud storage has not been configured by the site owner.</small>}
           {!cloud && configured && <small>Connecting creates or resumes a browser-bound anonymous account. Local answers are not uploaded automatically.</small>}
         </div>
